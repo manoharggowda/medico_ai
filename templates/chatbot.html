@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Medical Chatbot</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    background: #f4f7fb;
+}
+
+header {
+    background: #2563eb;
+    color: white;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.chat-container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+}
+
+.chatbox {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.chatbox p {
+    margin: 10px 0;
+}
+
+.user { color: #2563eb; font-weight: 600; }
+.bot { color: #111827; }
+
+.chat-input {
+    display: flex;
+    border-top: 1px solid #e5e7eb;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    font-size: 15px;
+}
+
+.chat-input button {
+    padding: 14px 22px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>💬 AI Medical Assistant</h2>
+<a href="/">Back to Analyzer</a>
+</header>
+
+<div class="chat-container">
+<div class="chatbox" id="chatbox">
+<p class="bot"><b>Bot:</b> Ask me about symptoms, diseases, or health risks.</p>
+</div>
+
+<div class="chat-input">
+<input id="userInput" placeholder="Type your health question..." />
+<button onclick="send()">Send</button>
+</div>
+</div>
+
+<script>
+async function send() {
+    const input = document.getElementById("userInput");
+    const chatbox = document.getElementById("chatbox");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    chatbox.innerHTML += `<p class="user"><b>You:</b> ${msg}</p>`;
+    input.value = "";
+
+    const res = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg})
+    });
+
+    const data = await res.json();
+    chatbox.innerHTML += `<p class="bot"><b>Bot:</b> ${data.reply}</p>`;
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
